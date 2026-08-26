@@ -31,8 +31,8 @@ CREATE TABLE IF NOT EXISTS dados_bme688_bosch_raw (
     heater_profile_id VARCHAR(64) NOT NULL DEFAULT 'heater_354',
     duty_cycle_profile_id VARCHAR(64) NOT NULL DEFAULT 'duty_1',
 
-    board_type VARCHAR(64) NOT NULL DEFAULT 'aegis_rover_single_bme688',
-    board_id VARCHAR(128) NOT NULL DEFAULT 'AegisRover_BME688_01',
+    board_type VARCHAR(64) NOT NULL DEFAULT 'prowl_single_bme688',
+    board_id VARCHAR(128) NOT NULL DEFAULT 'Prowl_BME688_01',
     firmware_version VARCHAR(64) NULL,
 
     recebido_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

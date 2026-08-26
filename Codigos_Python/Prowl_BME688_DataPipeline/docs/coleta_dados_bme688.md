@@ -27,7 +27,7 @@ fase baseline
 4. Defina a origem:
 
 ```text
-origem aegis_rover_bancada
+origem prowl_bancada
 ```
 
 5. Registre uma observação:

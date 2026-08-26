@@ -1,5 +1,5 @@
 /******************************************************************************
- * PROJETO: Torre de Monitoramento LiDAR - Aegis Rover / Rocket Tank
+ * PROJETO: Torre de Monitoramento LiDAR - Prowl / Rocket Tank
  * SENSOR:  LiDAR LDROBOT LD14P
  * AUTOR:   CFSJ TECH - Engenharia de Computação & Sistemas
  *

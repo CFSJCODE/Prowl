@@ -36,7 +36,7 @@ except ModuleNotFoundError as exc:
 
 
 # =============================================================================
-# Aegis Rover - ESP32 BME688 + LD14P -> MQTT -> MySQL
+# Prowl - ESP32 BME688 + LD14P -> MQTT -> MySQL
 # =============================================================================
 #
 # Este script foi adequado aos tópicos publicados pelo firmware ESP32:
@@ -296,7 +296,7 @@ class Config:
             mqtt_keepalive=int(os.getenv("MQTT_KEEPALIVE", "60")),
             mqtt_client_id_base=os.getenv(
                 "MQTT_CLIENT_ID",
-                "aegis_rover_mysql_logger",
+                "prowl_mysql_logger",
             ),
             mqtt_topic_prefix_bme688=prefixo_bme688,
             mqtt_topic_temperatura=os.getenv(
@@ -333,7 +333,7 @@ class Config:
             mysql_user=os.getenv("IOT_MYSQL_USER", "root"),
             mysql_password=os.getenv("IOT_MYSQL_PASSWORD"),
             tabela_dados=validar_identificador_mysql(
-                os.getenv("IOT_MYSQL_TABLE_DADOS", "dados_aegis_rover"),
+                os.getenv("IOT_MYSQL_TABLE_DADOS", "dados_prowl"),
                 "IOT_MYSQL_TABLE_DADOS",
             ),
         )
@@ -359,7 +359,7 @@ class MqttEvent:
 
 
 @dataclass
-class AmostraAegis:
+class AmostraProwl:
     """
     Representa uma linha da tabela única.
 
@@ -440,7 +440,7 @@ class BufferAmostraUnica:
         broker: str,
         topico: SensorTopic,
         valor: float,
-    ) -> AmostraAegis | None:
+    ) -> AmostraProwl | None:
         with self.lock:
             estado = self._estado(broker)
 
@@ -465,7 +465,7 @@ class BufferAmostraUnica:
             bme_recebidas.add(topico.coluna)
 
             if bme_recebidas == self.BME_COLUNAS:
-                amostra = AmostraAegis(
+                amostra = AmostraProwl(
                     temperatura=bme_atual.get("temperatura"),
                     pressao=bme_atual.get("pressao"),
                     umidade=bme_atual.get("umidade"),
@@ -503,7 +503,7 @@ class BufferAmostraUnica:
 # BANCO DE DADOS - TABELA ÚNICA
 # =============================================================================
 
-class BancoAegisRover:
+class BancoProwl:
     """
     Banco de dados com apenas uma tabela operacional.
 
@@ -681,7 +681,7 @@ class BancoAegisRover:
 
     def inserir_amostra(
         self,
-        amostra: AmostraAegis,
+        amostra: AmostraProwl,
         *,
         mqtt_broker: str | None,
         origem: str,
@@ -707,7 +707,7 @@ class BancoAegisRover:
 
     def processar_amostra(
         self,
-        amostra: AmostraAegis,
+        amostra: AmostraProwl,
         *,
         origem: str,
         mqtt_broker: str | None,
@@ -819,7 +819,7 @@ class CursorTransacional:
     Context manager para cursor MySQL com commit/rollback automático.
     """
 
-    def __init__(self, banco: BancoAegisRover, dictionary: bool = False):
+    def __init__(self, banco: BancoProwl, dictionary: bool = False):
         self.banco = banco
         self.dictionary = dictionary
         self.cursor = None
@@ -894,12 +894,12 @@ def criar_topicos_sensores(config: Config) -> dict[str, SensorTopic]:
     }
 
 
-class ColetorMQTTAegis:
+class ColetorMQTTProwl:
     """
     Cliente MQTT que recebe os tópicos do ESP32 e envia amostras ao banco.
     """
 
-    def __init__(self, config: Config, banco: BancoAegisRover) -> None:
+    def __init__(self, config: Config, banco: BancoProwl) -> None:
         self.config = config
         self.banco = banco
 
@@ -1107,7 +1107,7 @@ class ColetorMQTTAegis:
         if amostra:
             self.banco.processar_amostra(
                 amostra,
-                origem="mqtt_scalar:esp32_aegis",
+                origem="mqtt_scalar:esp32_prowl",
                 mqtt_broker=evento.broker,
             )
 
@@ -1170,8 +1170,8 @@ def imprimir_config(config: Config) -> None:
 
 def executar_comando_cli(
     comando: str,
-    banco: BancoAegisRover,
-    coletor: ColetorMQTTAegis,
+    banco: BancoProwl,
+    coletor: ColetorMQTTProwl,
     config: Config,
 ) -> bool:
     comando = comando.strip()
@@ -1249,10 +1249,10 @@ def executar_comando_cli(
 
 def main() -> None:
     config = Config.from_env()
-    banco = BancoAegisRover(config)
-    coletor = ColetorMQTTAegis(config, banco)
+    banco = BancoProwl(config)
+    coletor = ColetorMQTTProwl(config, banco)
 
-    print("\nAegisRover ESP32 BME688 + LD14P MQTT -> MySQL")
+    print("\nProwl ESP32 BME688 + LD14P MQTT -> MySQL")
     print(f"Banco: {config.mysql_database}")
     print(f"Tabela única: {config.tabela_dados}")
 

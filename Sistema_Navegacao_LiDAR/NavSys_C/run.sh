@@ -17,10 +17,10 @@ case "$1" in
     ./build/test_astar scan_raw.bin
     ;;
   "--test-main")
-    ./build/aegis_nav_mod -r scan_raw.bin /dev/ttyUSB0
+    ./build/prowl_nav_mod -r scan_raw.bin /dev/ttyUSB0
     ;;
   "--main")
-    ./build/aegis_nav_mod /dev/ttyUSB0
+    ./build/prowl_nav_mod /dev/ttyUSB0
     ;;
   *)
     echo "unknown option. try one of the following:"

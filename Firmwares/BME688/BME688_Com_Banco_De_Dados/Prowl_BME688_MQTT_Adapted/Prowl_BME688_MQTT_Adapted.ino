@@ -1,6 +1,6 @@
 /*
   ============================================================================
-  Aegis Rover LD14P + BME688 + MQTT
+  Prowl LD14P + BME688 + MQTT
   ============================================================================
   Plataforma:
     - ESP32 / RoboCore Vespa
@@ -94,11 +94,11 @@ namespace Config {
     Caso não use Preferences para armazenar SSID/senha, preencha abaixo.
 
     Exemplo:
-      static const char* WIFI_SSID = "MinhaRede";
-      static const char* WIFI_PASS = "MinhaSenha";
+      static const char* WIFI_SSID = "SEU_WIFI";
+      static const char* WIFI_PASS = "SUA_SENHA";
   */
-  static const char* WIFI_SSID = "MEGANET";
-  static const char* WIFI_PASS = "ClaudioJ2006";
+  static const char* WIFI_SSID = "SEU_WIFI";
+  static const char* WIFI_PASS = "SUA_SENHA";
 
   static constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 12000;
   static constexpr uint32_t WIFI_RECONNECT_INTERVAL_MS = 15000;
@@ -195,15 +195,15 @@ namespace Config {
   // --------------------------------------------------------------------------
   // OTA
   // --------------------------------------------------------------------------
-  static const char* OTA_HOSTNAME = "AegisRover-LD14P";
-  static const char* OTA_PASS = "AegisOTA";
+  static const char* OTA_HOSTNAME = "Prowl-LD14P";
+  static const char* OTA_PASS = "CHANGE_ME_OTA";
 
   // --------------------------------------------------------------------------
   // MQTT
   // --------------------------------------------------------------------------
   static const char* MQTT_BROKER = "test.mosquitto.org";
   static constexpr uint16_t MQTT_PORT = 1883;
-  static const char* MQTT_CLIENT_ID = "ESP32_BME688_AegisRover";
+  static const char* MQTT_CLIENT_ID = "ESP32_BME688_Prowl";
 
   static const char* MQTT_TOPIC_PREFIX = "puc/iot/bme688";
 
@@ -674,10 +674,10 @@ public:
 /**
  * @brief Gerencia Wi-Fi STA sem conflito com NetworkManager do ESP32 Core 3.x.
  *
- * Nome propositalmente definido como AegisWifiManager, pois ESP32 Arduino
+ * Nome propositalmente definido como ProwlWifiManager, pois ESP32 Arduino
  * Core 3.x já possui uma classe interna chamada NetworkManager.
  */
-class AegisWifiManager {
+class ProwlWifiManager {
 private:
   Preferences prefs;
 
@@ -691,7 +691,7 @@ private:
    * @brief Carrega SSID/senha de Preferences.
    */
   bool loadCredentialsFromPreferences(String& outSsid, String& outPassword) {
-    prefs.begin("aegis_wifi", true);
+    prefs.begin("prowl_wifi", true);
 
     outSsid = prefs.getString("ssid", "");
     outPassword = prefs.getString("pass", "");
@@ -1001,7 +1001,7 @@ VespaMotors motors;
 
 Bme688Manager bme688Manager;
 MqttManager mqttManager;
-AegisWifiManager wifiManager;
+ProwlWifiManager wifiManager;
 
 Ld14pParser lidarParser;
 LidarScan latestScan;
@@ -1105,7 +1105,7 @@ void setup() {
 
   Serial.println();
   Serial.println("======================================================");
-  Serial.println("Aegis Rover LD14P + BME688 + MQTT");
+  Serial.println("Prowl LD14P + BME688 + MQTT");
   Serial.println("Integrado com Cliente MQTT Python");
   Serial.println("======================================================");
   Serial.printf("MQTT Broker: %s:%u\n", Config::MQTT_BROKER, Config::MQTT_PORT);

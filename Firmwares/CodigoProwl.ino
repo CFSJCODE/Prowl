@@ -1,6 +1,6 @@
 /**
  * ╔═══════════════════════════════════════════════════════════════════════════════╗
- * ║  Aegis Rover - Firmware Unificado Autônomo (Vespa + LiDAR + BME688 + MQTT)    ║
+ * ║  Prowl - Firmware Unificado Autônomo (Vespa + LiDAR + BME688 + MQTT)    ║
  * ╚═══════════════════════════════════════════════════════════════════════════════╝
  */
 
@@ -34,8 +34,8 @@ Adafruit_BME680 bme;
 // =================================================================================
 // 2. CONFIGURAÇÕES (MQTT, WiFi, LiDAR)
 // =================================================================================
-const char* SSID_STA     = "DLINK DIR-3040";
-const char* PASS_STA     = "ClaudioADV2026";
+const char* SSID_STA     = "SEU_WIFI";
+const char* PASS_STA     = "SUA_SENHA";
 const char* MQTT_BROKER  = "broker.emqx.io";
 const int   MQTT_PORT    = 1883;
 
@@ -109,22 +109,22 @@ void callbackMQTT(char* topic, byte* payload, unsigned int length) {
 
     if (mensagem == "ON") {
         modoAutonomo = true;
-        Serial.println("[Aegis] Autonomia LIGADA");
+        Serial.println("[Prowl] Autonomia LIGADA");
     } else if (mensagem == "OFF") {
         modoAutonomo = false;
-        Serial.println("[Aegis] Autonomia DESLIGADA");
+        Serial.println("[Prowl] Autonomia DESLIGADA");
     }
 }
 
 void reconectarMQTT() {
   while (!mqttClient.connected()) {
     Serial.print("[MQTT] Tentando conectar... ");
-    // O nome do client pode ser qualquer um, aqui usei "AegisRoverClient"
-    if (mqttClient.connect("AegisRoverClient")) { 
+    // O nome do client pode ser qualquer um, aqui usei "ProwlClient"
+    if (mqttClient.connect("ProwlClient")) {
       Serial.println("Conectado!");
       
       // A LINHA MÁGICA QUE PODE ESTAR FALTANDO:
-      mqttClient.subscribe("cfsj/aegis/bme688/comando"); 
+      mqttClient.subscribe("cfsj/prowl/bme688/comando");
       
     } else {
       Serial.print("Falha, rc=");
@@ -264,8 +264,8 @@ void vTaskSensoresMQTT(void *pvParameters) {
             ultimo_publish = millis();
 
             if (bme.endReading() && mqttClient.connected()) {
-                mqttClient.publish("cfsj/aegis/bme688/temperature", String(bme.temperature).c_str());
-                mqttClient.publish("cfsj/aegis/bme688/gas", String(bme.gas_resistance / 1000.0).c_str());
+                mqttClient.publish("cfsj/prowl/bme688/temperature", String(bme.temperature).c_str());
+                mqttClient.publish("cfsj/prowl/bme688/gas", String(bme.gas_resistance / 1000.0).c_str());
                 bme.beginReading(); 
             }
 

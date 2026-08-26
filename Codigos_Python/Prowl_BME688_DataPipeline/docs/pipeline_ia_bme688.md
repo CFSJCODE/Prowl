@@ -3,7 +3,7 @@
 ## Fluxo geral
 
 ```text
-ESP32 / Aegis Rover / BME688
+ESP32 / Prowl / BME688
 ↓
 MQTT
 ↓

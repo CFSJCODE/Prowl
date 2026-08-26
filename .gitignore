@@ -3,6 +3,9 @@
 *.env
 !.env.example
 
+# Local integration notebook (contains device/network configuration)
+Vespa + LiDAR + BME688 + MQTT.txt
+
 # Python
 __pycache__/
 *.py[cod]

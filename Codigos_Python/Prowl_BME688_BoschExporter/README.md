@@ -1,8 +1,8 @@
-# AegisRover BME688 Bosch Exporter
+# Prowl BME688 Bosch Exporter
 
-Camada adicional do AegisRover para coletar dados brutos estruturados do BME688 e exportar arquivos `.bmerawdata` para uso no BME AI-Studio.
+Camada adicional do Prowl para coletar dados brutos estruturados do BME688 e exportar arquivos `.bmerawdata` para uso no BME AI-Studio.
 
-Esta pasta não substitui o pipeline anterior `AegisRover_BME688_DataPipeline`. Ela trabalha em paralelo e usa uma tabela exclusiva:
+Esta pasta não substitui o pipeline anterior `Prowl_BME688_DataPipeline`. Ela trabalha em paralelo e usa uma tabela exclusiva:
 
 ```text
 dados_bme688_bosch_raw
@@ -11,7 +11,7 @@ dados_bme688_bosch_raw
 ## Estrutura
 
 ```text
-AegisRover_BME688_BoschExporter/
+Prowl_BME688_BoschExporter/
 ├── collectors/
 │   └── bd_bme688_mqtt_raw.py
 ├── exporters/
@@ -36,7 +36,7 @@ AegisRover_BME688_BoschExporter/
 ## Instalação
 
 ```powershell
-cd "D:\Acadêmico\Faculdade - PUC\3º Semestre - 01 2026\Internet Das Coisas I - IOT I\Trabalho Prático\AegisRover\AegisRover_BME688_BoschExporter"
+cd Codigos_Python\Prowl_BME688_BoschExporter
 python -m pip install -r requirements.txt
 ```
 
@@ -80,9 +80,9 @@ O coletor cria `IoT.dados_bme688_bosch_raw` se a tabela ainda não existir e gra
   "error_code": 0,
   "heater_profile_id": "heater_354",
   "duty_cycle_profile_id": "duty_1",
-  "board_type": "aegis_rover_single_bme688",
-  "board_id": "AegisRover_BME688_01",
-  "firmware_version": "aegis-bme688-raw-0.1.0"
+  "board_type": "prowl_single_bme688",
+  "board_id": "Prowl_BME688_01",
+  "firmware_version": "prowl-bme688-raw-0.1.0"
 }
 ```
 
@@ -116,7 +116,7 @@ O validador verifica seções obrigatórias, `dataColumns`, `dataBlock`, 13 camp
 ## Limitações técnicas
 
 - Esta camada gera uma estrutura `.bmerawdata` customizada e mínima, alinhada aos campos solicitados para o projeto. A aceitação final no BME AI-Studio deve ser validada no próprio software.
-- Um único BME688 no AegisRover não equivale ao Development Kit Bosch com múltiplos sensores.
+- Um único BME688 no Prowl não equivale ao Development Kit Bosch com múltiplos sensores.
 - O firmware precisa publicar `sensor_id`, `timestamp_since_poweron`, `real_time_clock`, `heater_profile_step_index` e `scanning_cycle_index`; o coletor não inventa esses valores.
 - O perfil inicial documentado é `heater_354`, com 10 passos e `duty_1`.
 
@@ -125,6 +125,5 @@ O validador verifica seções obrigatórias, `dataColumns`, `dataBlock`, 13 camp
 - Não altera `dados_bme688_colunar`.
 - Não altera `dados_bme688_ia_treinamento`.
 - Não altera `dados_bme688_ia_inferencias`.
-- Não altera `Banco De Dados\bd_bme688_mqtt.py`.
-- Não altera `AegisRover_BME688_DataPipeline\bd_bme688_mqtt_ia.py`.
-- Não executa upload para GitHub.
+- Não altera `Prowl_BME688_DataPipeline\bd_bme688_mqtt_ia.py`.
+- Os scripts desta pasta não executam upload automaticamente.

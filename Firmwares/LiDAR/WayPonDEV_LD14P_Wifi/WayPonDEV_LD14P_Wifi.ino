@@ -1,20 +1,19 @@
 /**
  * ╔═══════════════════════════════════════════════════════════════════════════════╗
- * ║  Aegis Rover - Firmware Unificado v4.0 (FreeRTOS Edition)                     ║
+ * ║  Prowl - Firmware Unificado v4.0 (FreeRTOS Edition)                          ║
  * ║  Arquitetura: ESP32-C6 (RISC-V) | Framework: Arduino Core 3.0.0+              ║
- * ║  Desenvolvedor: Cláudio Francisco (CFJ) | CEO Aegis Rover                     ║
+ * ║  Desenvolvedor: Cláudio Francisco (CFJ) | Projeto Prowl                       ║
  * ║  Ano: 2026 | Foco: Segurança Patrimonial e Telemetria de Alta Precisão        ║
  * ╚═══════════════════════════════════════════════════════════════════════════════╝
- * * FUNDAMENTAÇÃO TEÓRICA - PROJETO AEGIS:
- * O sistema Aegis (Égide) opera como um escudo digital proativo. Este firmware 
- * integra telemetria LiDAR por triangulação laser com uma camada de comunicação 
- * híbrida (Bluetooth Low Energy e Wi-Fi), garantindo determinismo no processamento 
+ * * FUNDAMENTAÇÃO TEÓRICA - PROJETO PROWL:
+ * O nome Prowl remete a patrulhamento, observação e deslocamento cauteloso. Este
+ * firmware integra telemetria LiDAR por triangulação laser com uma camada de
+ * comunicação híbrida (Bluetooth Low Energy e Wi-Fi), priorizando o processamento
  * de sinais e redundância na entrega de dados.
  */
 
-// Justificativa: Na mitologia, Aegis (Égide) é o escudo impenetrável. Transmite imediatamente o 
-// conceito de segurança patrimonial, proteção proativa (mitigação de riscos como vazamento de gás) 
-// e monitoramento contínuo.
+// Justificativa: Prowl comunica a função de patrulha autônoma, percepção do ambiente,
+// mitigação de riscos como vazamento de gás e monitoramento contínuo.
 
 /**
  * PINAGEM FÍSICA DO SENSOR LIDAR LD14P
@@ -99,8 +98,8 @@ const float ALPHA_EWMA = 0.05f;
 #define INACTIVITY_WARNING_MS  30000 
 
 // Configurações de Rede Local (Station Mode com IP Estático)
-const char* SSID_STA       = "DLINK DIR-3040";
-const char* PASSWORD_STA   = "ClaudioADV2026";
+const char* SSID_STA       = "SEU_WIFI";
+const char* PASSWORD_STA   = "SUA_SENHA";
 const IPAddress IP_STA       (192, 168, 0, 55);  
 const IPAddress GATEWAY_STA  (192, 168, 0, 1);   
 const IPAddress SUBNET_STA   (255, 255, 255, 0); 
@@ -214,7 +213,7 @@ const char HTML_LANDING[] PROGMEM = R"rawliteral(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aegis Rover | UGV Command Center</title>
+  <title>Prowl | UGV Command Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
@@ -238,7 +237,7 @@ const char HTML_LANDING[] PROGMEM = R"rawliteral(
       <span id="ledIndicator" class="status-dot bg-blue-400"></span>
       <span id="sysStatusBtn" class="tracking-widest font-bold">SYSTEM ONLINE</span>
     </div>
-    <h1 class="text-4xl md:text-6xl font-black text-white drop-shadow-[0_0_15px_rgba(50,116,217,0.8)]">Aegis Rover</h1>
+    <h1 class="text-4xl md:text-6xl font-black text-white drop-shadow-[0_0_15px_rgba(50,116,217,0.8)]">Prowl</h1>
     <h2 class="text-xl md:text-2xl text-blue-400 mt-2">UGV Control Center</h2>
     <p class="mt-4 text-slate-400 max-w-lg mx-auto text-sm">Plataforma Robótica em Rede (Modo Station via DLINK)</p>
   </header>
@@ -263,7 +262,7 @@ const char HTML_LANDING[] PROGMEM = R"rawliteral(
     </a>
   </main>
   <footer class="absolute bottom-4 text-slate-500 text-xs text-center w-full">
-    &copy; 2026 Aegis Rover | Firmware v4.0 (RTOS)
+    &copy; 2026 Prowl | Firmware v4.0 (RTOS)
   </footer>
   <script>
     function updateLanding() {
@@ -290,7 +289,7 @@ const char HTML_NETWORK[] PROGMEM = R"rawliteral(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aegis Rover | Network Manager</title>
+  <title>Prowl | Network Manager</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { background-color: #111217; color: #c7d0d9; font-family: ui-sans-serif, system-ui, sans-serif; }
@@ -382,7 +381,7 @@ const char HTML_MONITOR[] PROGMEM = R"rawliteral(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aegis Rover | LiDAR Radar</title>
+  <title>Prowl | LiDAR Radar</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { background-color: #111217; color: #c7d0d9; }
@@ -640,7 +639,7 @@ void parseAndProcessLidarBuffer(const uint8_t *buf) {
       angle_cent %= LD_MAX_ANGLE_CENT; 
       if (angle_cent < 0) angle_cent += LD_MAX_ANGLE_CENT;
 
-      uint16_t angle_index = (uint16_t)((angle_cent / DEGREE_MULTIPLIER) % 360);
+      uint16_t angle_index = (uint16_t)((angle_cent / 100) % 360);
       g_robot.scan_map[angle_index] = dist; 
       
       Point2D cartesianTarget = convertPolarToCartesian(dist, angle_index);
@@ -785,7 +784,7 @@ void vTaskBLE(void *pvParameters) {
     if (g_deviceConnected) {
       if (xSemaphoreTake(g_robot.mutex, portMAX_DELAY) == pdTRUE) {
         // Envio assíncrono não-bloqueante via snprintf (Zero Heap Fragmentation)
-        snprintf(ble_msg, sizeof(ble_msg), "Aegis|RPM:%d|PWM:%d", g_robot.lidar_speed_raw, g_robot.motor_pwm_target);
+        snprintf(ble_msg, sizeof(ble_msg), "Prowl|RPM:%d|PWM:%d", g_robot.lidar_speed_raw, g_robot.motor_pwm_target);
         pTxCharacteristic->setValue(ble_msg);
         pTxCharacteristic->notify(); 
         xSemaphoreGive(g_robot.mutex);
@@ -903,7 +902,7 @@ void initHardware() {
 }
 
 void initBLE() {
-  BLEDevice::init("Aegis Rover");
+  BLEDevice::init("Prowl");
   pServer = BLEDevice::createServer();
   pServer->setCallbacks(new MyServerCallbacks());
   
@@ -947,7 +946,7 @@ void setup() {
   delay(500); 
   
   Serial.println("\n===============================================================================");
-  Serial.println("  Aegis Rover - Firmware Unificado v4.0 (FreeRTOS) - SLAM Edition");
+  Serial.println("  Prowl - Firmware Unificado v4.0 (FreeRTOS) - SLAM Edition");
   Serial.println("  Arquitetura: ESP32-C6 (RISC-V) | Framework: Arduino Core 3.0.0+");
   Serial.println("  Foco: Seguranca Patrimonial e Telemetria de Alta Precisao");
   Serial.println("===============================================================================\n");
@@ -957,18 +956,18 @@ void setup() {
     esp_pm_configure(&pm_config);
   #endif
 
-  Serial.println("[Aegis System] Modulos de Boot: Inicializando Hardware...");
+  Serial.println("[Prowl System] Modulos de Boot: Inicializando Hardware...");
   initHardware();
   
-  Serial.println("[Aegis System] Modulos de Boot: Subindo pilha BLE...");
+  Serial.println("[Prowl System] Modulos de Boot: Subindo pilha BLE...");
   initBLE();
   
-  Serial.println("[Aegis System] Modulos de Boot: Subindo pilha WiFi e LwIP...");
+  Serial.println("[Prowl System] Modulos de Boot: Subindo pilha WiFi e LwIP...");
   initNetwork();
 
   g_robot.pot_filtered_value = analogRead(POT_PIN);
 
-  Serial.println("[Aegis System] Instanciando Mutexes e RTOS Tasks...");
+  Serial.println("[Prowl System] Instanciando Mutexes e RTOS Tasks...");
   g_robot.mutex = xSemaphoreCreateMutex();
   g_grid.mutex = xSemaphoreCreateMutex(); 
   
@@ -980,7 +979,7 @@ void setup() {
     xTaskCreate(vTaskNetwork,     "Task_Net",   4096, NULL, 3, NULL); 
     xTaskCreate(vTaskBLE,         "Task_BLE",   4096, NULL, 2, NULL); 
     xTaskCreate(vTaskRadarDecay,  "Task_Decay", 2048, NULL, 1, NULL); 
-    Serial.println("[Aegis System] RTOS Operante. Handover para o Scheduler.");
+    Serial.println("[Prowl System] RTOS Operante. Handover para o Scheduler.");
   } else {
     Serial.println("[ERRO CRITICO] Falha ao alocar Mutex na Heap!");
   }

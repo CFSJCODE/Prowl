@@ -158,7 +158,7 @@ class Config:
             if broker.strip()
         )
 
-        sessao_padrao = time.strftime("aegis_bme688_%Y%m%d_%H%M%S")
+        sessao_padrao = time.strftime("prowl_bme688_%Y%m%d_%H%M%S")
 
         return cls(
             mqtt_brokers=mqtt_brokers,
@@ -166,11 +166,11 @@ class Config:
             mqtt_keepalive=int(os.getenv("MQTT_KEEPALIVE", "60")),
             mqtt_client_id_base=os.getenv(
                 "MQTT_CLIENT_ID",
-                "cfsj_aegis_bme688_raw_collector",
+                "cfsj_prowl_bme688_raw_collector",
             ),
             mqtt_topic_prefix=os.getenv(
                 "MQTT_TOPIC_PREFIX",
-                "cfsj/aegis/bme688",
+                "cfsj/prowl/bme688",
             ).strip("/"),
 
             mysql_host=os.getenv("IOT_MYSQL_HOST", "localhost"),
@@ -195,7 +195,7 @@ class Config:
             heater_profile_id=os.getenv("BME688_HEATER_PROFILE_ID", "heater_320c_150ms"),
             duty_cycle_profile_id=os.getenv("BME688_DUTY_CYCLE_PROFILE_ID", "period_2000ms"),
             board_type=os.getenv("BME688_BOARD_TYPE", "esp32_bme688_mqtt_scalar"),
-            board_id=os.getenv("BME688_BOARD_ID", "AegisRover_BME688_01"),
+            board_id=os.getenv("BME688_BOARD_ID", "Prowl_BME688_01"),
             firmware_version=os.getenv("BME688_FIRMWARE_VERSION", "mqtt_failover_menu_serial"),
 
             gas_input_unit=os.getenv("BME688_GAS_INPUT_UNIT", "kohm").strip().lower(),
@@ -372,7 +372,7 @@ class BancoBoschRaw:
                 heater_profile_id VARCHAR(64) NOT NULL DEFAULT 'heater_320c_150ms',
                 duty_cycle_profile_id VARCHAR(64) NOT NULL DEFAULT 'period_2000ms',
                 board_type VARCHAR(64) NOT NULL DEFAULT 'esp32_bme688_mqtt_scalar',
-                board_id VARCHAR(128) NOT NULL DEFAULT 'AegisRover_BME688_01',
+                board_id VARCHAR(128) NOT NULL DEFAULT 'Prowl_BME688_01',
                 firmware_version VARCHAR(64) NULL,
                 mqtt_broker VARCHAR(128) NULL,
                 recebido_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -848,7 +848,7 @@ def main() -> None:
     banco = BancoBoschRaw(config)
     coletor = ColetorBME688ScalarRaw(config, banco)
 
-    print("AegisRover BME688 MQTT Scalar -> Bosch Raw Compatible Collector")
+    print("Prowl BME688 MQTT Scalar -> Bosch Raw Compatible Collector")
     print(f"Banco: {config.mysql_database}")
     print(f"Tabela raw: {config.tabela_raw}")
     print(f"Prefixo MQTT: {config.mqtt_topic_prefix}")

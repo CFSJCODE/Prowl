@@ -22,7 +22,7 @@ Nesta camada, o arquivo exportado contém quatro seções:
 
 ## Exportação
 
-Execute a partir da pasta `AegisRover_BME688_BoschExporter`:
+Execute a partir da pasta `Prowl_BME688_BoschExporter`:
 
 ```powershell
 python exporters\export_bmerawdata.py --sessao S001 --out exports\bmerawdata
@@ -61,4 +61,4 @@ Abra o BME AI-Studio e use o fluxo de importação de dados brutos. Se o softwar
 
 ## Limitações
 
-O AegisRover usa um único BME688. Isso permite coleta experimental real, mas não reproduz integralmente o arranjo de múltiplos sensores do Development Kit Bosch. A validação final precisa considerar essa diferença.
+O Prowl usa um único BME688. Isso permite coleta experimental real, mas não reproduz integralmente o arranjo de múltiplos sensores do Development Kit Bosch. A validação final precisa considerar essa diferença.

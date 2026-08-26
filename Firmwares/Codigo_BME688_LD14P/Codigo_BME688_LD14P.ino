@@ -1,6 +1,6 @@
 /*
   ============================================================================
-  Aegis Rover LD14P + BME688 + MQTT
+  Prowl LD14P + BME688 + MQTT
   ============================================================================
   Plataforma:
     - ESP32 / RoboCore Vespa
@@ -116,7 +116,7 @@
 // OPÇÕES DE BUILD
 // ============================================================================
 //
-// AEGIS_LIDAR_STORE_POINTS controla o uso de RAM pelo LiDAR.
+// PROWL_LIDAR_STORE_POINTS controla o uso de RAM pelo LiDAR.
 //
 // 0 = perfil otimizado:
 //     - Não armazena todos os pontos do LiDAR.
@@ -127,8 +127,8 @@
 //     - Armazena até Config::SCAN_MAX_POINTS pontos.
 //     - Use se navegação/autonomia futura precisar acessar points[].
 //
-#ifndef AEGIS_LIDAR_STORE_POINTS
-  #define AEGIS_LIDAR_STORE_POINTS 0
+#ifndef PROWL_LIDAR_STORE_POINTS
+  #define PROWL_LIDAR_STORE_POINTS 0
 #endif
 
 // ============================================================================
@@ -186,7 +186,7 @@ namespace Config {
   static constexpr size_t MQTT_COMMAND_BUFFER_SIZE = 32;
 
   // Buffer para client ID MQTT:
-  // "ESP32_BME688_AegisRover_" + MAC sem ':'.
+  // "ESP32_BME688_Prowl_" + MAC sem ':'.
   static constexpr size_t MQTT_CLIENT_ID_BUFFER_SIZE = 64;
 
   // --------------------------------------------------------------------------
@@ -199,10 +199,10 @@ namespace Config {
   // static const char* WIFI_PASS = "MinhaSenha";
   //
   // Se ficar vazio, o firmware tentará carregar as credenciais da NVS
-  // usando Preferences no namespace "aegis_wifi".
+  // usando Preferences no namespace "prowl_wifi".
   //
-  static const char* WIFI_SSID = "MEGANET";
-  static const char* WIFI_PASS = "ClaudioJ2006";
+  static const char* WIFI_SSID = "SEU_WIFI";
+  static const char* WIFI_PASS = "SUA_SENHA";
 
   // Timeout da tentativa inicial de conexão Wi-Fi feita no setup().
   static constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 12000;
@@ -268,7 +268,7 @@ namespace Config {
   // --------------------------------------------------------------------------
 
   // Número máximo de pontos por varredura.
-  // Só consome RAM significativa se AEGIS_LIDAR_STORE_POINTS = 1.
+  // Só consome RAM significativa se PROWL_LIDAR_STORE_POINTS = 1.
   static constexpr uint16_t SCAN_MAX_POINTS = 720;
 
   // Filtros usados no sumário setorial.
@@ -314,10 +314,10 @@ namespace Config {
   // --------------------------------------------------------------------------
 
   // Nome exibido na rede para OTA.
-  static const char* OTA_HOSTNAME = "AegisRover-LD14P";
+  static const char* OTA_HOSTNAME = "Prowl-LD14P";
 
   // Senha OTA. Em produção, recomenda-se trocar por uma senha forte.
-  static const char* OTA_PASS = "AegisOTA";
+  static const char* OTA_PASS = "CHANGE_ME_OTA";
 
   // --------------------------------------------------------------------------
   // MQTT
@@ -328,7 +328,7 @@ namespace Config {
 
   // Prefixo base do client ID.
   // O MAC será anexado para reduzir risco de colisão.
-  static const char* MQTT_CLIENT_ID = "ESP32_BME688_AegisRover";
+  static const char* MQTT_CLIENT_ID = "ESP32_BME688_Prowl";
 
   // Prefixo dos tópicos BME688.
   static const char* MQTT_TOPIC_PREFIX = "puc/iot/bme688";
@@ -468,7 +468,7 @@ namespace Util {
 /**
  * @brief Representa um ponto polar bruto do LiDAR.
  *
- * Só é armazenado em array quando AEGIS_LIDAR_STORE_POINTS = 1.
+ * Só é armazenado em array quando PROWL_LIDAR_STORE_POINTS = 1.
  */
 struct LidarPoint {
   uint16_t angleCdeg = 0;     // Ângulo em centésimos de grau.
@@ -521,7 +521,7 @@ struct SectorSummary {
  *   - Armazena até Config::SCAN_MAX_POINTS pontos em points[].
  */
 struct LidarScan {
-#if AEGIS_LIDAR_STORE_POINTS
+#if PROWL_LIDAR_STORE_POINTS
   LidarPoint points[Config::SCAN_MAX_POINTS];
 #endif
 
@@ -966,7 +966,7 @@ public:
 //   - iniciar Wi-Fi em modo estação;
 //   - reconectar sem bloquear o loop.
 //
-class AegisWifiManager {
+class ProwlWifiManager {
 private:
   Preferences prefs;
 
@@ -983,7 +983,7 @@ private:
     ssid[0] = '\0';
     password[0] = '\0';
 
-    if (!prefs.begin("aegis_wifi", true)) {
+    if (!prefs.begin("prowl_wifi", true)) {
       Serial.println("[WiFi] Falha ao abrir Preferences.");
       return false;
     }
@@ -1332,7 +1332,7 @@ private:
     // Conta pontos até o limite configurado.
     // No modo otimizado, não há array points[], mas a contagem permanece útil.
     if (scan.count < Config::SCAN_MAX_POINTS) {
-#if AEGIS_LIDAR_STORE_POINTS
+#if PROWL_LIDAR_STORE_POINTS
       LidarPoint& point = scan.points[scan.count];
       point.angleCdeg = angleCdeg;
       point.distanceMm = distanceMm;
@@ -1648,7 +1648,7 @@ VespaMotors motors;
 
 Bme688Manager bme688Manager;
 MqttManager mqttManager;
-AegisWifiManager wifiManager;
+ProwlWifiManager wifiManager;
 
 Ld14pParser lidarParser;
 const LidarScan* latestScan = nullptr;
@@ -1758,7 +1758,7 @@ void setup() {
 
   Serial.println();
   Serial.println("======================================================");
-  Serial.println("Aegis Rover LD14P + BME688 + MQTT");
+  Serial.println("Prowl LD14P + BME688 + MQTT");
   Serial.println("Integrado com Cliente MQTT Python");
   Serial.println("Fases aplicadas:");
   Serial.println("  Fase 1 - RAM/latencia");
@@ -1782,7 +1782,7 @@ void setup() {
 
   Serial.printf(
     "[LD14P] Armazenamento de pontos: %s\n",
-    AEGIS_LIDAR_STORE_POINTS ? "habilitado" : "desabilitado"
+    PROWL_LIDAR_STORE_POINTS ? "habilitado" : "desabilitado"
   );
 
   Serial.println("======================================================");

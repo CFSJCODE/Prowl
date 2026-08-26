@@ -1,6 +1,6 @@
 /**
  * ╔═══════════════════════════════════════════════════════════════════════════════╗
- * ║  Aegis Rover - Firmware de Integridade e Proteção v4.7 (RTOS)                 ║
+ * ║  Prowl - Firmware de Integridade e Proteção v4.7 (RTOS)                 ║
  * ║  Arquitetura: ESP32 | Hardware Oficial: Robocore Vespa (H-Bridge)             ║
  * ║  Recursos: Motores Nativos, Telemetria VBat Nativa, Auto-Reconnect Wi-Fi      ║
  * ╚═══════════════════════════════════════════════════════════════════════════════╝
@@ -32,12 +32,12 @@ VespaLED led;
 // =================================================================================
 
 // Credenciais da Rede Criada pelo Robô (Plano B)
-const char* SSID_AP      = "AegisRover";
-const char* PASS_AP      = "AegisRover2026";
+const char* SSID_AP      = "Prowl";
+const char* PASS_AP      = "CHANGE_ME_AP";
 
 // Credenciais do Roteador Local (Plano A)
-const char* SSID_STA     = "DLINK DIR-3040";
-const char* PASS_STA     = "ClaudioADV2026";
+const char* SSID_STA     = "SEU_WIFI";
+const char* PASS_STA     = "SUA_SENHA";
 
 SemaphoreHandle_t g_mutex_drive;
 WebServer g_web_server(80);
@@ -58,7 +58,7 @@ const char HTML_LANDING[] PROGMEM = R"rawliteral(
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aegis Rover | Command Center</title>
+  <title>Prowl | Command Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Share+Tech+Mono&display=swap');
@@ -72,7 +72,7 @@ const char HTML_LANDING[] PROGMEM = R"rawliteral(
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4">
   <header class="text-center mb-8">
-    <h1 class="text-3xl font-black text-white uppercase tracking-tighter" style="font-family:Orbitron">Aegis Rover Control</h1>
+    <h1 class="text-3xl font-black text-white uppercase tracking-tighter" style="font-family:Orbitron">Prowl Control</h1>
     <p class="text-blue-400 text-xs">UGV TACTICAL INTERFACE v4.7 - VESPA OPTIMIZED</p>
   </header>
 
@@ -287,14 +287,14 @@ void setup() {
     if(WiFi.status() == WL_CONNECTED) {
         Serial.printf("\n[NET] Sucesso! Conectado a rede Principal!\n");
         Serial.printf("[NET] IP ATRIBUÍDO: %s\n", WiFi.localIP().toString().c_str());
-        MDNS.begin("aegis-rover");
+        MDNS.begin("prowl");
     } else {
-        Serial.println("\n[NET] Falha ao conectar no D-LINK. Use a rede 'AegisRover' (IP: 192.168.4.1).");
+        Serial.println("\n[NET] Falha ao conectar no D-LINK. Use a rede 'Prowl' (IP: 192.168.4.1).");
     }
 
     // --- CONFIGURAÇÃO OTA ---
-    ArduinoOTA.setHostname("aegis-rover");
-    ArduinoOTA.setPassword("AegisRover2026");
+    ArduinoOTA.setHostname("prowl");
+    ArduinoOTA.setPassword("CHANGE_ME_OTA");
     ArduinoOTA.onStart([]() {
         Serial.println("[OTA] Iniciando atualização...");
     });
@@ -318,7 +318,7 @@ void setup() {
     xTaskCreatePinnedToCore(vTaskDrive, "Drive", 8192, NULL, 5, NULL, 1); 
     xTaskCreatePinnedToCore(vTaskNetwork, "Net", 8192, NULL, 3, NULL, 0); 
     
-    Serial.println("[BOOT] Aegis Rover Totalmente Operacional.");
+    Serial.println("[BOOT] Prowl Totalmente Operacional.");
 }
 
 void loop() { 

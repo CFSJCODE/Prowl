@@ -27,7 +27,7 @@ BASE_DIR = Path(__file__).resolve().parents[1]
 if load_dotenv:
     load_dotenv(BASE_DIR / ".env")
 
-APP_VERSION = "custom-aegis-exporter-0.1.0"
+APP_VERSION = "custom-prowl-exporter-0.1.0"
 DEFAULT_BOARD_MODE = "heater_profile_exploration"
 DEFAULT_BOARD_LAYOUT = "grouped"
 

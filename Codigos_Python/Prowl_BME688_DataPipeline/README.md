@@ -1,6 +1,6 @@
-# AegisRover BME688 Data Pipeline
+# Prowl BME688 Data Pipeline
 
-Pipeline local do AegisRover para coletar telemetria ambiental do BME688 via MQTT, gravar dados operacionais no MySQL e manter uma base separada para treinamento e inferência de IA.
+Pipeline local do Prowl para coletar telemetria ambiental do BME688 via MQTT, gravar dados operacionais no MySQL e manter uma base separada para treinamento e inferência de IA.
 
 ## Objetivo
 
@@ -17,7 +17,7 @@ A tabela `dados_bme688_colunar` é preservada. Ela não foi renomeada, removida 
 ## Estrutura
 
 ```text
-AegisRover_BME688_DataPipeline/
+Prowl_BME688_DataPipeline/
 ├── bd_bme688_mqtt_ia.py
 ├── README.md
 ├── requirements.txt
@@ -32,7 +32,8 @@ AegisRover_BME688_DataPipeline/
 1. Instale as dependências:
 
 ```powershell
-python -m pip install -r AegisRover_BME688_DataPipeline\requirements.txt
+cd Codigos_Python\Prowl_BME688_DataPipeline
+python -m pip install -r requirements.txt
 ```
 
 2. Copie `.env.example` para `.env`.
@@ -53,7 +54,6 @@ Se `IOT_MYSQL_PASSWORD` não existir no ambiente, o script solicita a senha no t
 ## Execução
 
 ```powershell
-cd AegisRover_BME688_DataPipeline
 python bd_bme688_mqtt_ia.py
 ```
 
@@ -78,7 +78,7 @@ puc/iot/bme688/telemetria
 Também é aceito:
 
 ```text
-aegis/sensor/bme688/sample
+prowl/sensor/bme688/sample
 ```
 
 ## Comandos da CLI
@@ -98,7 +98,7 @@ classe ambiente_externo
 fase baseline
 fase exposicao
 fase recuperacao
-origem aegis_rover_bancada
+origem prowl_bancada
 operador <nome>
 obs <texto>
 exportar ia [arquivo.csv]
@@ -117,7 +117,7 @@ Exemplo:
 ```text
 classe ar_limpo
 fase baseline
-origem aegis_rover_bancada
+origem prowl_bancada
 obs coleta inicial em ambiente controlado
 sessao iniciar S001
 sessao status

@@ -9,5 +9,5 @@ SELECT
     menor_distancia_mm,
     menor_distancia_cm,
     menor_distancia_m
-FROM `dados_aegis_rover`
+FROM `dados_prowl`
 ORDER BY recebido_em DESC

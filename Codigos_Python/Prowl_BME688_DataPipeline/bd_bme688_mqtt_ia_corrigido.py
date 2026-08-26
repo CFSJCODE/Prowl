@@ -169,7 +169,7 @@ class Config:
     mqtt_client_id_base: str
     mqtt_topic_prefix: str
     mqtt_topic_json: str
-    mqtt_topic_aegis_json: str
+    mqtt_topic_prowl_json: str
 
     mysql_host: str
     mysql_database: str
@@ -183,7 +183,7 @@ class Config:
     def from_env(cls) -> "Config":
         prefixo = os.getenv(
             "MQTT_TOPIC_PREFIX",
-            "cfsj/aegis/bme688",
+            "cfsj/prowl/bme688",
         ).strip("/")
 
         brokers = tuple(
@@ -208,9 +208,9 @@ class Config:
                 "MQTT_TOPIC_JSON",
                 f"{prefixo}/telemetry",
             ).strip("/"),
-            mqtt_topic_aegis_json=os.getenv(
-                "MQTT_TOPIC_AEGIS_JSON",
-                "aegis/sensor/bme688/sample",
+            mqtt_topic_prowl_json=os.getenv(
+                "MQTT_TOPIC_PROWL_JSON",
+                "prowl/sensor/bme688/sample",
             ).strip("/"),
             mysql_host=os.getenv("IOT_MYSQL_HOST", "localhost"),
             mysql_database=validar_identificador_mysql(
@@ -363,11 +363,11 @@ class BufferAgregador:
     Reagrupa leituras publicadas em tópicos separados.
 
     Tópicos do firmware:
-    - cfsj/aegis/bme688/temperature
-    - cfsj/aegis/bme688/pressure
-    - cfsj/aegis/bme688/humidity
-    - cfsj/aegis/bme688/gas
-    - cfsj/aegis/bme688/altitude
+    - cfsj/prowl/bme688/temperature
+    - cfsj/prowl/bme688/pressure
+    - cfsj/prowl/bme688/humidity
+    - cfsj/prowl/bme688/gas
+    - cfsj/prowl/bme688/altitude
     """
 
     def __init__(self, colunas_esperadas: int) -> None:
@@ -1402,14 +1402,14 @@ class ColetorMQTTBME688:
             client.subscribe(item.topic)
 
         client.subscribe(self.config.mqtt_topic_json)
-        client.subscribe(self.config.mqtt_topic_aegis_json)
+        client.subscribe(self.config.mqtt_topic_prowl_json)
         client.subscribe(self.topico_status)
         client.subscribe(self.topico_comando)
 
         print(f"[MQTT][{broker}] Conectado.")
         print(f"[MQTT][{broker}] Prefixo ESP32: {self.config.mqtt_topic_prefix}")
         print(f"[MQTT][{broker}] JSON IA opcional: {self.config.mqtt_topic_json}")
-        print(f"[MQTT][{broker}] JSON Aegis opcional: {self.config.mqtt_topic_aegis_json}")
+        print(f"[MQTT][{broker}] JSON Prowl opcional: {self.config.mqtt_topic_prowl_json}")
 
     def _on_disconnect(self, client: mqtt.Client, userdata: Any, *args: Any) -> None:
         broker = userdata["broker"]
@@ -1469,7 +1469,7 @@ class ColetorMQTTBME688:
             )
             return
 
-        if topico in (self.config.mqtt_topic_json, self.config.mqtt_topic_aegis_json):
+        if topico in (self.config.mqtt_topic_json, self.config.mqtt_topic_prowl_json):
             dados_json = parse_json(payload)
             if not dados_json:
                 raise ValueError("payload JSON inválido para telemetria completa")
@@ -1554,7 +1554,7 @@ def imprimir_config(config: Config) -> None:
     print(f"MQTT porta: {config.mqtt_port}")
     print(f"MQTT prefixo ESP32: {config.mqtt_topic_prefix}")
     print(f"MQTT JSON opcional: {config.mqtt_topic_json}")
-    print(f"MQTT Aegis JSON opcional: {config.mqtt_topic_aegis_json}")
+    print(f"MQTT Prowl JSON opcional: {config.mqtt_topic_prowl_json}")
     print(f"MySQL host: {config.mysql_host}")
     print(f"MySQL database: {config.mysql_database}")
     print(f"Tabela visualização: {config.tabela_visualizacao}")
@@ -1688,7 +1688,7 @@ def main() -> None:
     banco = BancoBME688IA(config, sessao)
     coletor = ColetorMQTTBME688(config, banco)
 
-    print("\nAegisRover BME688 Data Pipeline IA")
+    print("\nProwl BME688 Data Pipeline IA")
     print(f"Banco: {config.mysql_database}")
     print(f"Tabela visualização: {config.tabela_visualizacao}")
     print(f"Tabela IA: {config.tabela_ia}")

@@ -44,7 +44,7 @@ case "$1" in
       nav_core/lidar_parser.c nav_core/scan_filter.c \
       nav_core/occupancy_grid.c nav_core/grid_viz.c \
       nav_core/astar.c \
-      -lpthread -o build/aegis_nav_mod
+      -lpthread -o build/prowl_nav_mod
     ;;
   *)
     echo "unknown option. try one of the following:"

@@ -53,8 +53,8 @@ try {
             ".gitignore",
             ".gitattributes",
             ".editorconfig",
-            "Codigos_Python/AegisRover_BME688_DataPipeline/README.md",
-            "Codigos_Python/AegisRover_BME688_BoschExporter/README.md",
+            "Codigos_Python/Prowl_BME688_DataPipeline/README.md",
+            "Codigos_Python/Prowl_BME688_BoschExporter/README.md",
             "Sistema_Navegacao_LiDAR/README.md"
         )
 
@@ -164,7 +164,7 @@ try {
                         "nav_core/astar.c",
                         "-lpthread",
                         "-o",
-                        (Join-Path $buildDir "aegis_nav_mod")
+                        (Join-Path $buildDir "prowl_nav_mod")
                     ))
                 }
                 finally {
