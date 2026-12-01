@@ -1,0 +1,40 @@
+#ugv-hud {
+  position: absolute; inset: 0; pointer-events: none; color: #e7e3d8;
+  font-family: 'JetBrains Mono', monospace; font-size: 13px;
+}
+.uh-top { position: absolute; top: 16px; left: 20px; right: 20px; }
+.uh-title { font-size: 22px; font-weight: 700; color: #1b1b1b; letter-spacing: 0.02em; }
+.uh-title span { color: #b5451f; }
+.uh-sub { font-size: 11px; color: #4a463d; margin-top: 2px; }
+.uh-tag { font-size: 10px; color: #b5451f; margin-top: 4px; letter-spacing: 0.04em; text-transform: uppercase; }
+.uh-col { position: absolute; top: 90px; width: 230px; display: flex; flex-direction: column; gap: 10px; }
+.uh-left { left: 20px; }
+.uh-right { right: 20px; }
+.uh-card {
+  background: rgba(20, 18, 14, 0.78); border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px; padding: 10px 12px;
+}
+.uh-card h3 {
+  margin: 0 0 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #c98a3c; font-weight: 600;
+}
+.uh-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; font-variant-numeric: tabular-nums; }
+.uh-row span { color: #b9b4a6; }
+.uh-row b { color: #f2efe6; font-weight: 600; }
+.uh-bar { height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; margin: 2px 0 6px; overflow: hidden; }
+.uh-bar i { display: block; height: 100%; width: 0; background: #c98a3c; transition: width 0.1s linear; }
+.uh-bar i.neg { background: #b5451f; }
+.uh-trecho { font-size: 13px; color: #f2efe6; font-weight: 600; }
+.uh-montitem { color: #8a8576; transition: color 0.2s; }
+.uh-montitem.on { color: #c98a3c; font-weight: 700; }
+.uh-bottom { position: absolute; left: 20px; right: 20px; bottom: 16px; }
+.uh-timeline {
+  position: relative; height: 26px; background: rgba(20, 18, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 4px; overflow: hidden;
+}
+.uh-seg {
+  position: absolute; top: 0; bottom: 0; border-right: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 9px; color: #8a8576; display: flex; align-items: center; padding-left: 6px;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+#uh-play { position: absolute; top: 0; bottom: 0; width: 2px; background: #c98a3c; left: 0; }

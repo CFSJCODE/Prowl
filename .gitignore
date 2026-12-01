@@ -6,6 +6,9 @@
 # Local integration notebook (contains device/network configuration)
 Vespa + LiDAR + BME688 + MQTT.txt
 
+# Credenciais do firmware
+segredos.h
+
 # Python
 __pycache__/
 *.py[cod]
@@ -24,10 +27,12 @@ output/
 *.log
 *.tmp
 
-# Navigation generated artifacts
-Sistema_Navegacao_LiDAR/NavSys_C/build/
-Sistema_Navegacao_LiDAR/NavSys_C/scan_raw.bin
-Sistema_Navegacao_LiDAR/NavSys_C/tests/*.log
+# Copias antigas e saidas geradas (nao publicar)
+Legado/
+Painel_Web/anterior/
+Painel_Web/saida/
+docs/robotica/teardown-out/
+*.blend1
 
 # Generated BME688 exports
 Codigos_Python/**/exports/**
@@ -61,3 +66,6 @@ Thumbs.db
 desktop.ini
 .idea/
 .vscode/
+
+# Dados de terceiros (licenca desconhecida), artigos e modelos treinados
+/BME688/
