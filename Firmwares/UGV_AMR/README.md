@@ -1,4 +1,6 @@
-# Unmanned Ground Vehicle - Autonomous Mobile Robot
+# Firmware: Unmanned Ground Vehicle - Autonomous Mobile Robot
+
+[← Visão geral do projeto](../../README.md)
 
 Um único firmware para a RoboCore Vespa: motores, LiDAR LD14P, BME688, página web, MQTT e OTA.
 
@@ -26,9 +28,8 @@ Um único firmware para a RoboCore Vespa: motores, LiDAR LD14P, BME688, página 
 | BME688 SDA / SCL | GPIO 21 / 22 |
 | Bateria, botão, LED | GPIO 34, 35, 15 (na própria placa) |
 
-Esta é a pinagem do sketch original `Codigo_BME688_LD14P`. Confira os números do conector.
-O `CodigoUGV_AMR.ino` antigo usava o GPIO 32 para o PWM do LiDAR; se a sua montagem é essa,
-mude `PINO_LIDAR_PWM` em `config.h`.
+Confira os números do conector. Se a sua montagem usa outro GPIO para o PWM do LiDAR, mude
+`PINO_LIDAR_PWM` em `config.h`.
 
 ## Antes de energizar
 
@@ -52,8 +53,8 @@ arduino-cli upload  --fqbn esp32:esp32:esp32 -p COM5 Firmwares/UGV_AMR
 ```
 
 `COM5` é apenas exemplo; substitua pela porta da sua Vespa. A compilação não grava na placa.
-O binário em `build/firmware` foi compilado com a configuração de exemplo (OTA desabilitado);
-configure as senhas e recompile antes de uso. Não envie senhas para o Git.
+`tools/build-firmware.ps1` compila para `build/firmware`. Sem `segredos.h`, a compilação usa o modelo e
+o OTA fica desligado. Não envie senhas para o Git.
 
 ## Usar
 
@@ -68,11 +69,11 @@ configure as senhas e recompile antes de uso. Não envie senhas para o Git.
 | --- | --- |
 | Manual | W A S D ou botões. Sem comando por 500 ms os motores param e voltam com o próximo comando. Não depende do LiDAR. |
 | Assistido | LiDAR freia avanço/ré e verifica giros. Sem comando ou sem LiDAR, os motores esperam. |
-| Autônomo | Segue o vão mais livre e desvia. Continua sem a página aberta; espera se a placa perder a rede Wi-Fi ou o LiDAR. Encurralado, espera 3 s e tenta de novo. |
+| Autônomo | Segue o vão mais livre e desvia. Continua sem a página aberta; espera se a placa perder a rede Wi-Fi ou o LiDAR. Sem movimento seguro, espera 1 s e tenta pelo outro lado. |
 
 Desde 30/11 (a pedido do dono do robô), o robô **só desarma** com: PARAR (painel, MQTT ou botão),
-troca de modo, gravação de ajustes, rede ou firmware, falha de PWM ou do controle e bateria abaixo de
-`corte_mv` por 3 s. Falta de comando, de rede, de LiDAR ou tensão acima de 8,7 V apenas **seguram os
+troca de modo, gravação de ajustes, rede ou firmware, falha de PWM ou do controle, bateria abaixo de
+`corte_mv` por 3 s e, no autônomo, travamento que não se resolve (ver vigia de movimento). Falta de comando, de rede, de LiDAR ou tensão acima de 8,7 V apenas **seguram os
 motores**, que voltam sozinhos: mantenha o robô à vista enquanto estiver armado. Para a placa, "rede"
 é estar conectada ao roteador ou ter alguém na rede dela; ela pode levar alguns segundos para notar a
 queda, e nesse intervalo o autônomo continua andando.
@@ -174,8 +175,8 @@ Disponível só com `ADMIN_SENHA` própria (8 caracteres ou mais).
 
 Os motores são desarmados antes de gravar. A imagem nova é confirmada depois de 30 s com o
 controle funcionando. O core 3.3.11 usado no build tem rollback habilitado: o bootloader
-pode recuperar a imagem anterior se a nova reiniciar antes de ser confirmada. A recuperação
-e a transferência OTA ainda precisam de ensaio físico; não foram testadas na placa.
+pode recuperar a imagem anterior se a nova reiniciar antes de ser confirmada. A transferência pela
+rota web já foi usada no robô; a recuperação automática ainda não foi ensaiada.
 Não desligue o robô durante a atualização.
 
 ## MQTT

@@ -8,8 +8,11 @@ Programa que roda no computador, conversa com a placa pelo Wi-Fi e não exige gr
 | `explorar.py` | Liga o navegador à placa real, com as travas de parada |
 | `simulador.py` | Mundo 2D de exemplo e placa de mentira para testar sem o robô |
 
+[← Visão geral do projeto](../../README.md)
+
 ## Uso
 
+    python -m pip install -r requirements.txt
     python explorar.py --minutos 3            # só mapeia; quem quiser dirige pelo painel
     python explorar.py --minutos 3 --mover    # o programa dirige
 
