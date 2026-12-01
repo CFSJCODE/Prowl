@@ -1,5 +1,7 @@
 # Painel do Unmanned Ground Vehicle - Autonomous Mobile Robot
 
+[← Visão geral do projeto](../README.md)
+
 Fonte da página que o robô serve em `/`. Um arquivo HTML só, sem dependências externas: funciona na rede do
 próprio robô, sem internet. O arquivo `Firmwares/UGV_AMR/pagina.h` é **gerado** daqui; não edite à mão.
 
@@ -17,7 +19,7 @@ node teste/e2e.mjs               # ponta a ponta no Chromium (precisa do Playwri
 ```
 
 Depois de mudar `src/` ou `modelo/Chassi_RocketTank.glb`: `npm test`, `node build.mjs --previa --firmware` e recompile o
-firmware. Gravar na placa continua sendo decisão do líder do canal.
+firmware. Gravar na placa é um passo separado.
 
 ## Arquivos
 
@@ -32,15 +34,14 @@ firmware. Gravar na placa continua sendo decisão do líder do canal.
 | `src/robo-falso.js`, `src/demo.js` | Robô de mentira para teste e para a prévia. **Não vão para a placa** (o build confere). |
 | `teste/firmware.test.mjs` | Lê `UGV_AMR.ino` e falha se o painel e o firmware divergirem em ajustes, limites, campos ou rotas. |
 | `teste/visor.test.mjs` | Voltímetro ao vivo do modelo 3D: número mostrado, lugar no GLB e desenho dos dígitos. |
-| `anterior/` | Cópia do `pagina.h` que estava gravado na placa em 29/11/2026 (versão 5.0.0) e da demonstração antiga. |
 
 ## Regras de segurança da tela
 
 - **PARAR** fica sempre visível e é a segunda parada do Tab. A barra de espaço para de qualquer lugar e
   nunca aciona o botão em foco; um pedido de armar é ignorado por 0,6 s depois de uma parada.
 - A parada é repetida até o robô confirmar.
-- Cada envio de comando é também o "estou vivo". Com a aba escondida os envios param e o robô desarma
-  sozinho (0,5 s no manual e no assistido, 2 s no autônomo).
+- Cada envio de comando é também o "estou vivo". Com a aba escondida os envios param: no manual e no
+  assistido os motores esperam depois de 0,5 s, sem desarmar; o autônomo continua.
 - Ao sair de Operação no papel de comando, o painel envia PARAR, solta as teclas e passa a ler somente
   `/api/estado`. No papel de observador, a troca de aba só solta as teclas; PARAR continua disponível
   como ação explícita.
@@ -82,10 +83,9 @@ com as mesmas faixas coloridas do cartão; a resistência bruta em kΩ continua 
 
 ## Tamanho
 
-No build local de 30/11, o HTML com o modelo GLB embutido tem 309,2 KiB; gzip reduz para 199,4 KiB.
-O arquivo `pagina.h` gerado tem 739,8 KiB de texto C, mas a página servida ocupa 199,4 KiB compactados.
-A rota `/` envia gzip e
-`Cache-Control: no-store`. A antiga rota `/operacao` saiu; o arquivo legado foi preservado.
+No build de 01/12, o HTML com o modelo GLB embutido tem cerca de 310 kB; compactado, 200 kB. O arquivo
+`pagina.h` gerado tem cerca de 740 kB de texto C, mas a placa serve a página compactada. A rota `/` envia
+gzip e `Cache-Control: no-store`.
 
 ## Modelo 3D e orientação
 
@@ -98,8 +98,8 @@ estimativas visuais, não uma digitalização nem fotogrametria.
 O movimento do corpo, o giro e a passagem das esteiras usam o mesmo cálculo de tensão e velocidade
 teórica dos medidores. Não há encoder, IMU nem pose real na telemetria; o desenho pode se afastar da
 posição verdadeira, sobretudo em curvas e patinagem. A seta da frente só aparece se `lidar_offset` salvo
-na placa for +90° (ponta do LiDAR) ou −90° (ponta da bateria); outro valor mostra orientação não
-confirmada. Para atualizar o modelo, exporte o GLB novamente e rode o build. Não há chamada de rede para
+na placa estiver a até 25° de +90° (ponta do LiDAR) ou de −90° (ponta da bateria, onde fica o voltímetro);
+outro valor mostra orientação não confirmada. Para atualizar o modelo, exporte o GLB novamente e rode o build. Não há chamada de rede para
 buscar a malha.
 
 ### Voltímetro ao vivo
