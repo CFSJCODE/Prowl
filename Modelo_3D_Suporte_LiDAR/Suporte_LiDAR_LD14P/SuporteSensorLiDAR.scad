@@ -1,5 +1,5 @@
 /******************************************************************************
- * PROJETO: Torre de Monitoramento LiDAR - Prowl / Rocket Tank
+ * PROJETO: Torre de Monitoramento LiDAR - Unmanned Ground Vehicle - Autonomous Mobile Robot / Rocket Tank
  * SENSOR:  LiDAR LDROBOT LD14P
  * AUTOR:   CFSJ TECH - Engenharia de Computação & Sistemas
  *

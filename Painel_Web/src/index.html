@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unmanned Ground Vehicle - Autonomous Mobile Robot</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<!--DEMO-->
+<header class="topo">
+  <div class="marca"><h1>UGV-AMR</h1><span>Unmanned Ground Vehicle - Autonomous Mobile Robot</span></div>
+  <div class="resumo">
+    <span class="pilula" id="pEstado" data-n="nd" role="status" aria-live="polite">Conectando</span>
+    <span class="pilula num" id="pBateria" data-n="nd" title="Tensão da bateria"><span class="lg">Bateria</span><b>—</b></span>
+    <span class="pilula num" id="pLigacao" data-n="nd" title="Papel deste painel e tempo de resposta do robô"><span class="lg">Comando</span><b>—</b></span>
+  </div>
+  <button id="parar" class="parar" type="button">PARAR <kbd>espaço</kbd></button>
+</header>
+<div id="aviso" class="aviso" data-n="at" role="alert" hidden></div>
+<nav class="abas" role="tablist" aria-label="Seções do painel">
+  <button role="tab" id="aba-operacao" aria-controls="operacao" aria-selected="true" type="button">Operação</button>
+  <button role="tab" id="aba-telemetria" aria-controls="telemetria" aria-selected="false" tabindex="-1" type="button">Telemetria</button>
+  <button role="tab" id="aba-ajustes" aria-controls="ajustes" aria-selected="false" tabindex="-1" type="button">Ajustes</button>
+  <button role="tab" id="aba-sistema" aria-controls="sistema" aria-selected="false" tabindex="-1" type="button">Sistema</button>
+</nav>
+<main id="conteudo">
+
+<section id="operacao" role="tabpanel" aria-labelledby="aba-operacao">
+  <div class="grade g-op">
+    <div class="cartao a-comando">
+      <h2>Comando</h2>
+      <div class="modos" role="group" aria-label="Modo de operação">
+        <button type="button" data-m="manual" aria-pressed="false">Manual</button>
+        <button type="button" data-m="assistido" aria-pressed="false">Assistido</button>
+        <button type="button" data-m="autonomo" aria-pressed="false">Autônomo</button>
+      </div>
+      <p class="nota" id="notaModo"></p>
+      <button type="button" id="armar" class="armar" data-n="nd">Armar</button>
+      <p class="nota" id="notaArmar" role="status"></p>
+      <div class="dir" role="group" aria-label="Direção">
+        <button type="button" data-v="1" data-w="-1" aria-label="Curva para a frente e esquerda, teclas W e A">↖</button>
+        <button type="button" data-v="1" data-w="0" aria-label="Frente, tecla W">▲</button>
+        <button type="button" data-v="1" data-w="1" aria-label="Curva para a frente e direita, teclas W e D">↗</button>
+        <button type="button" data-v="0" data-w="-1" aria-label="Girar para a esquerda, tecla A">◀</button><i></i>
+        <button type="button" data-v="0" data-w="1" aria-label="Girar para a direita, tecla D">▶</button>
+        <button type="button" data-v="-1" data-w="-1" aria-label="Curva de ré para a esquerda, teclas S e A">↙</button>
+        <button type="button" data-v="-1" data-w="0" aria-label="Ré, tecla S">▼</button>
+        <button type="button" data-v="-1" data-w="1" aria-label="Curva de ré para a direita, teclas S e D">↘</button>
+      </div>
+      <p class="nota">Teclado: <kbd>W</kbd> <kbd>S</kbd> andam; <kbd>A</kbd> <kbd>D</kbd> giram no lugar; juntas (como <kbd>W</kbd>+<kbd>A</kbd>) fazem curva para esse lado. <kbd>espaço</kbd> para. Segure para andar; ao soltar, o robô para.</p>
+      <label class="potencia" for="pot"><span id="rotPot">Potência</span><b><span id="potVal">60</span> %</b></label>
+      <input id="pot" type="range" min="0" max="100" value="60">
+      <button type="button" id="sport" class="sport" aria-pressed="false">Modo sport: desligado</button>
+      <p class="nota">Modo sport só para rampa íngreme ou para sair do lugar: passa dos 6 V nominais dos motores. Trocar de modo ou salvar ajustes desarma o robô.</p>
+    </div>
+
+    <div class="cartao a-mapa">
+      <h2>Visão operacional <span id="sMapa" class="selo" data-n="nd"></span></h2>
+      <div class="acoes vistas" role="group" aria-label="Visualização central">
+        <button type="button" data-vis="3d" class="on" aria-pressed="true">Robô 3D</button>
+        <button type="button" data-vis="mapa" aria-pressed="false">Mapa LiDAR</button>
+        <span id="frenteVis" class="nota" role="status">Orientação da frente: aguardando ajustes</span>
+      </div>
+      <div class="palco" id="palco3d"><canvas id="gemeo" width="900" height="620" role="img" aria-label="Modelo 3D do robô; movimento estimado pela telemetria"></canvas><div class="hud3d" role="group" aria-label="Estado das montagens"><span id="hudEsq" class="selo" data-n="nd">Esteira esq.</span><span id="hudDir" class="selo" data-n="nd">Esteira dir.</span><span id="hudLidar" class="selo" data-n="nd">LiDAR</span><span id="hudBateria" class="selo" data-n="nd">Bateria</span></div></div>
+      <div class="palco" id="palcoMapa" hidden><canvas id="mapa" width="900" height="620" role="img" aria-label="Mapa local do LiDAR"></canvas></div>
+      <div class="acoes controles3d" id="controles3d">
+        <div class="legenda"><span data-n="ok"><i></i>motor liberado</span><span data-n="at"><i></i>atenção</span><span data-n="cr"><i></i>bloqueado</span></div>
+        <div class="acoes grupo-exploracao" role="group" aria-label="Câmera do modelo 3D"><span class="nota controle-rotulo">Câmera</span><button type="button" data-vista="perspectiva" class="on" aria-pressed="true">Perspectiva</button><button type="button" data-vista="topo" aria-pressed="false">Topo</button><button type="button" data-vista="lado" aria-pressed="false">Lado</button></div>
+        <div class="acoes grupo-exploracao" role="group" aria-label="Peça em destaque no modelo 3D"><span class="nota controle-rotulo">Peça em destaque</span><button type="button" data-peca="todos" class="on" aria-pressed="true">Tudo</button><button type="button" data-peca="chassi" aria-pressed="false">Chassi</button><button type="button" data-peca="esteiras" aria-pressed="false">Esteiras</button><button type="button" data-peca="bateria" aria-pressed="false">Bateria</button><button type="button" data-peca="eletronica" aria-pressed="false">Placa</button><button type="button" data-peca="lidar" aria-pressed="false">LiDAR</button></div>
+      </div>
+      <div class="acoes controlesMapa" id="controlesMapa" hidden>
+        <div class="legenda">
+          <span data-n="ok"><i></i>livre</span><span data-n="at"><i></i>frear</span><span data-n="cr"><i></i>parar</span>
+        </div>
+        <div class="acoes faixa-alcance" role="group" aria-label="Alcance do mapa LiDAR">
+          <span class="nota">Alcance do mapa</span>
+          <button type="button" data-alc="1500" aria-pressed="false">1,5 m</button>
+          <button type="button" data-alc="3000" aria-pressed="true" class="on">3 m</button>
+          <button type="button" data-alc="6000" aria-pressed="false">6 m</button>
+        </div>
+        <button type="button" id="zerar">Zerar trajeto</button>
+      </div>
+      <p class="nota" id="notaVis">O modelo usa peças separadas conforme as fotos e as cotas do Rocket Tank. A translação, o giro e a passagem das esteiras são <b>estimados</b> dos comandos e da tensão; não há encoder nem IMU. Arraste para girar a câmera.</p>
+    </div>
+
+    <div class="cartao a-lidar">
+      <h2>LiDAR e obstáculos <span id="sLidar" class="selo" data-n="nd"></span></h2>
+      <div class="dados" id="dLidar"></div>
+    </div>
+    <div class="cartao a-energia">
+      <h2>Energia e tração <span id="sEnergia" class="selo" data-n="nd"></span></h2>
+      <div class="dados" id="dEnergia"></div>
+      <div id="motores"></div>
+      <div id="tetos"></div>
+    </div>
+    <div class="cartao a-ambiente">
+      <h2>Ambiente (BME688) <span id="sAmbiente" class="selo" data-n="nd"></span></h2>
+      <div class="dados" id="dAmbiente"></div>
+      <p class="nota" id="notaAmbiente"></p>
+    </div>
+    <div class="cartao a-rede">
+      <h2>Rede e sistema <span id="sRede" class="selo" data-n="nd"></span></h2>
+      <div class="dados" id="dRede"></div>
+      <div id="linhasSistema"></div>
+    </div>
+  </div>
+</section>
+
+<section id="telemetria" role="tabpanel" aria-labelledby="aba-telemetria" hidden>
+  <div class="cartao">
+    <h2>Últimos 5 minutos <span class="acoes"><button type="button" id="csv">Baixar CSV</button></span></h2>
+    <p class="nota">As faixas coloridas ao fundo são as mesmas dos medidores. O histórico fica só neste navegador e recomeça ao recarregar a página.</p>
+    <div class="graficos" id="graficos"></div>
+  </div>
+  <div class="cartao" style="margin-top:12px">
+    <h2>Registro de eventos</h2>
+    <ul class="registro" id="registro" aria-live="off"></ul>
+  </div>
+</section>
+
+<section id="ajustes" role="tabpanel" aria-labelledby="aba-ajustes" hidden>
+  <form id="formAjustes" class="cartao" novalidate>
+    <h2>Ajustes gravados na placa <span id="sAjustes" class="selo" data-n="nd"></span></h2>
+    <p class="nota">Os valores abaixo ficam na memória do robô e valem mesmo depois de gravar um firmware novo. Salvar desarma o robô.</p>
+    <div id="gruposAjustes"></div>
+    <div class="acoes">
+      <button type="submit" id="salvar" class="on">Salvar ajustes</button>
+      <button type="button" id="descartar">Descartar alterações</button>
+      <span id="estadoAjustes" class="nota" role="status"></span>
+    </div>
+  </form>
+</section>
+
+<section id="sistema" role="tabpanel" aria-labelledby="aba-sistema" hidden>
+  <div class="grade g-3" style="margin-top:0">
+    <div class="cartao">
+      <h2>Este painel</h2>
+      <div class="campos">
+        <div class="campo"><label for="modoPainel">Papel deste painel</label>
+          <select id="modoPainel"><option value="comando">Comando: dirige o robô</option><option value="observador">Observador: só acompanha</option></select>
+          <small id="notaPapel">Use observador nos outros aparelhos abertos ao mesmo tempo, para que só um mande comandos.</small></div>
+        <div class="campo"><label for="temaPainel">Aparência</label>
+          <select id="temaPainel"><option value="sistema">Automática (sistema)</option><option value="claro">Clara</option><option value="escuro">Escura</option></select>
+          <small>Escolha a leitura mais confortável para a luz do ambiente. Fica salva neste navegador.</small></div>
+        <div class="campo"><span class="rotulo">Frente do robô</span><output id="frenteLida">Aguardando ajustes da placa</output>
+          <small>Derivada de <code>lidar_offset</code> salvo na placa: perto de +90° = ponta do LiDAR, perto de −90° = ponta do voltímetro (folga de 25°). Neste robô a medida é −105°.</small></div>
+        <div class="campo"><label for="kVel">Correção da velocidade estimada</label>
+          <input id="kVel" type="number" min="0.2" max="1.5" step="0.05" value="1">
+          <small>1 = motor sem carga (0,24 m/s a 6 V). Meça 1 m no chão e ajuste.</small></div>
+        <div class="campo"><label for="kGiro">Correção do giro estimado</label>
+          <input id="kGiro" type="number" min="0.1" max="1.5" step="0.05" value="1">
+          <small>Esteiras deslizam ao girar: o giro real costuma ser menor que o teórico.</small></div>
+      </div>
+    </div>
+    <form class="cartao" id="formWifi">
+      <h2>Wi-Fi do roteador</h2>
+      <div class="campos">
+        <div class="campo"><label for="ssid">Nome da rede</label><input id="ssid" type="text" maxlength="32" autocomplete="off" required></div>
+        <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" maxlength="63" autocomplete="new-password"></div>
+      </div>
+      <div class="acoes"><button type="submit">Salvar e reconectar</button><span id="estadoWifi" class="nota" role="status"></span></div>
+      <p class="nota">Desarma o robô. A rede própria do robô continua disponível se a nova falhar.</p>
+    </form>
+    <form class="cartao" id="formOta">
+      <h2>Atualizar firmware</h2>
+      <div class="campo"><label for="bin">Arquivo .bin</label><input id="bin" type="file" accept=".bin"></div>
+      <div class="acoes"><button type="submit">Enviar para a placa</button><span id="estadoOta" class="nota" role="status"></span></div>
+      <p class="nota">Os motores são parados antes de gravar. Não desligue o robô durante a atualização.</p>
+    </form>
+  </div>
+  <div class="cartao" style="margin-top:12px">
+    <h2>Como ler as cores</h2>
+    <p class="nota">Verde: normal. Amarelo: atenção. Vermelho: crítico ou bloqueado. Cinza: sem dado. Cada estado também tem forma e palavra próprias.</p>
+    <table class="tabela" id="tabelaCores"></table>
+  </div>
+</section>
+
+</main>
+<script id="modeloDados" type="application/octet-stream">/*MODEL*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

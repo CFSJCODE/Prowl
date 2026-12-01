@@ -53,9 +53,10 @@ try {
             ".gitignore",
             ".gitattributes",
             ".editorconfig",
-            "Codigos_Python/Prowl_BME688_DataPipeline/README.md",
-            "Codigos_Python/Prowl_BME688_BoschExporter/README.md",
-            "Sistema_Navegacao_LiDAR/README.md"
+            "Codigos_Python/UGV_AMR_BME688_DataPipeline/README.md",
+            "Codigos_Python/UGV_AMR_BME688_BoschExporter/README.md",
+            "Firmwares/UGV_AMR/UGV_AMR.ino",
+            "Firmwares/UGV_AMR/segredos.exemplo.h"
         )
 
         foreach ($path in $required) {
@@ -73,7 +74,7 @@ try {
     }
 
     Invoke-Logged "Compilando fontes Python" {
-        $pythonFiles = Get-ChildItem -Recurse -File -Filter "*.py" |
+        $pythonFiles = Get-ChildItem -LiteralPath (Join-Path $repoRoot 'Codigos_Python') -Recurse -File -Filter "*.py" |
             Where-Object {
                 $_.FullName -notmatch "\\Softwares\\" -and
                 $_.FullName -notmatch "\\__pycache__\\"
@@ -85,95 +86,24 @@ try {
         }
 
         & $pythonExe @pythonArgs -m py_compile @pythonFiles
+        if ($LASTEXITCODE -ne 0) { throw "Falhou a compilacao dos fontes Python." }
     }
 
-    $runningOnWindows = $IsWindows -or $env:OS -eq "Windows_NT"
-    if ($runningOnWindows -and -not $SkipCBuild) {
-        Write-Host "Windows detectado; build C Linux do NavSys_C ignorado. O GitHub Actions valida esta etapa em Ubuntu."
-    }
-
-    if (-not $SkipCBuild -and -not $runningOnWindows) {
-        $gcc = Get-Command gcc -ErrorAction SilentlyContinue
-        if ($gcc) {
-            Invoke-Logged "Compilando alvos C do LiDAR" {
-                $navRoot = Join-Path $repoRoot "Sistema_Navegacao_LiDAR/NavSys_C"
-                $buildDir = Join-Path $navRoot "build"
+    if (-not $SkipCBuild) {
+        if (Get-Command g++ -ErrorAction SilentlyContinue) {
+            Invoke-Logged "Testes unitarios em C++ (sem simulador)" {
+                $buildDir = Join-Path $repoRoot "build"
                 New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
-
-                Push-Location $navRoot
-                try {
-                    $common = @("-std=c11", "-Wall", "-Wextra", "-O0", "-g")
-
-                    Invoke-NativeCommand "gcc" ($common + @(
-                        "-DHAL_PLATFORM=HAL_PLATFORM_LINUX",
-                        "-Ihal",
-                        "tests/test_hal_linux.c",
-                        "hal/hal_linux.c",
-                        "-lpthread",
-                        "-o",
-                        (Join-Path $buildDir "test_hal_linux")
-                    ))
-
-                    Invoke-NativeCommand "gcc" ($common + @(
-                        "-DHAL_PLATFORM=HAL_PLATFORM_LINUX",
-                        "-Ihal",
-                        "-Inav_core",
-                        "tests/test_parser.c",
-                        "hal/hal_linux.c",
-                        "nav_core/lidar_parser.c",
-                        "-o",
-                        (Join-Path $buildDir "test_parser")
-                    ))
-
-                    Invoke-NativeCommand "gcc" ($common + @(
-                        "-Ihal",
-                        "-Inav_core",
-                        "tests/test_grid.c",
-                        "hal/hal_linux.c",
-                        "nav_core/lidar_parser.c",
-                        "nav_core/scan_filter.c",
-                        "nav_core/occupancy_grid.c",
-                        "nav_core/grid_viz.c",
-                        "-o",
-                        (Join-Path $buildDir "test_grid")
-                    ))
-
-                    Invoke-NativeCommand "gcc" ($common + @(
-                        "-Ihal",
-                        "-Inav_core",
-                        "tests/test_astar.c",
-                        "hal/hal_linux.c",
-                        "nav_core/lidar_parser.c",
-                        "nav_core/scan_filter.c",
-                        "nav_core/occupancy_grid.c",
-                        "nav_core/grid_viz.c",
-                        "nav_core/astar.c",
-                        "-o",
-                        (Join-Path $buildDir "test_astar")
-                    ))
-
-                    Invoke-NativeCommand "gcc" ($common + @(
-                        "-Ihal",
-                        "-Inav_core",
-                        "app/linux/main.c",
-                        "hal/hal_linux.c",
-                        "nav_core/lidar_parser.c",
-                        "nav_core/scan_filter.c",
-                        "nav_core/occupancy_grid.c",
-                        "nav_core/grid_viz.c",
-                        "nav_core/astar.c",
-                        "-lpthread",
-                        "-o",
-                        (Join-Path $buildDir "prowl_nav_mod")
-                    ))
-                }
-                finally {
-                    Pop-Location
+                foreach ($alvo in @("teste_ugv_amr", "teste_coleta")) {
+                    $binario = Join-Path $buildDir "$alvo.exe"
+                    Invoke-NativeCommand "g++" @("-std=c++17", "-Wall", "-Wextra", "-Werror", "-O2", "tests/$alvo.cpp", "-o", $binario)
+                    & $binario
+                    if ($LASTEXITCODE -ne 0) { throw "Falhou: $alvo" }
                 }
             }
         }
         else {
-            Write-Host "gcc nao encontrado; build C ignorado."
+            Write-Host "g++ nao encontrado; testes C++ ignorados."
         }
     }
 

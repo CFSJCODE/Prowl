@@ -1,6 +1,6 @@
 # Softwares
 
-Esta pasta é reservada para ferramentas locais, SDKs e instaladores usados no desenvolvimento do Prowl.
+Esta pasta é reservada para ferramentas locais, SDKs e instaladores usados no desenvolvimento do Unmanned Ground Vehicle - Autonomous Mobile Robot.
 
 O conteúdo binário desta pasta não é versionado no Git para manter o repositório leve e adequado ao GitHub. Para recompor o ambiente local, baixe ou reinstale os pacotes oficiais conforme a necessidade:
 
